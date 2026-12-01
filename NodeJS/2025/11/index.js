@@ -1,12 +1,15 @@
 // Day 11 solution stubs (ES6 modules)
+import { assert } from "console";
 
 /**
  * part1 - solve part 1
  * @param {string[]} input - input lines (array) or raw string
  */
 export const part1 = (input) => {
-    const devices = parseDevices(input)
-    return pathsOutForDevice("you", devices)
+  const devices = parseDevices(input)
+  const knownPathsToEnd = new Map()
+  const actualPaths = actualPathsOutForDevices('you', devices, knownPathsToEnd)
+  return actualPaths.length
 };
 
 /**
@@ -14,7 +17,23 @@ export const part1 = (input) => {
  * @param {string[]} input - input lines (array) or raw string
  */
 export const part2 = (input) => {
-  // TODO: implement Part 2
+  const devices = parseDevices(input)
+  const knownPathsToEnd = new Map()
+  console.log(`Starting pathfinding from from 'svr' to 'out'`)
+  const actualPaths = actualPathsOutForDevices('svr', devices, knownPathsToEnd)
+  const allPathsCount = actualPaths.length
+  console.log(`Found a total of ${allPathsCount} paths`)
+  let pathsVisitingParticularDevices = 0
+  
+  // for (let i = 0; i < actualPaths.length; i++) {
+  //   const path = actualPaths[i];
+  //   console.log(`Checking path ${i + 1} of ${allPathsCount}`)
+  //   if (path.includes('dac') && path.includes('fft')) {
+  //     pathsVisitingParticularDevices++
+  //   } 
+  // }
+  
+  return pathsVisitingParticularDevices
 };
 
 
@@ -35,17 +54,24 @@ const parseDevices = (input) => {
   return devices;
 }
 
-const pathsOutForDevice = (deviceID, devices) => {
-  const thisDevicesOutputs = devices.get(deviceID)
-  if (thisDevicesOutputs === undefined) {
-    return 0
-  } else if (thisDevicesOutputs.includes('out')) {
-    return 1;
+const actualPathsOutForDevices = (deviceID, devices, pathCache) => {
+  if (deviceID == 'out') {
+    return [['out']]
+  } else if(pathCache.has(deviceID)) {
+    return pathCache.get(deviceID)
   } else {
-    let totalPathsOut = 0;
+    const thisDevicesOutputs = devices.get(deviceID)
+    assert(Array.isArray(thisDevicesOutputs), `Device ID ${deviceID} not found in devices map`)
+    
+    let totalPathsOut = [];
     thisDevicesOutputs.forEach(outputDeviceID => {
-      totalPathsOut += pathsOutForDevice(outputDeviceID, devices);
+      const deviceSubpaths = actualPathsOutForDevices(outputDeviceID, devices, pathCache)
+      deviceSubpaths.forEach(subpath => {
+        const newRow = [deviceID, ...subpath]
+        totalPathsOut.push(newRow)
+      })
     });
+    pathCache.set(deviceID, totalPathsOut)
     return totalPathsOut;
   }
 }

@@ -1,6 +1,6 @@
 import { validPointsSurrounding, maxGridDimensions, numericGridFromInput } from './grid.js';
 
-describe('utils/grid', () => {
+describe('grid coordinates', () => {
 	test('exports exist', () => {
 		expect(typeof validPointsSurrounding).toBe('function');
 		expect(typeof maxGridDimensions).toBe('function');
@@ -75,3 +75,23 @@ describe('utils/grid', () => {
 		expect(grid).toEqual([[1, 2], [3, 4]]);
 	});
 });
+
+
+
+describe('grid matching', () => {
+	test('exports exist', () => {
+		expect(typeof coordinatesForItemsMatching).toBe('function');
+        expect(typeof surroundingPointsMatching).toBe('function');
+	});
+
+    // TODO: actually test this
+})
+
+describe('grid alternations', () => {
+	test('exports exist', () => {
+		expect(typeof gridReplacingAtPoint).toBe('function');
+	});
+
+    // TODO: actually test this
+})
+
